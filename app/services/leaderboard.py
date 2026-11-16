@@ -119,7 +119,7 @@ async def get_leaderboard_ordered(
         return []
 
     if limit is None:
-        limit = settings.leaderboard_size if settings else 20
+        limit = settings.leaderboard_size if settings else 100
 
     result = await db.execute(
         select(Participant, Leaderboard)

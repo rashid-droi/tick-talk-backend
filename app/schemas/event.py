@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
+from app.core.capacity import DEFAULT_MAX_PARTICIPANTS, MAX_PARTICIPANTS_LIMIT
 from app.models.enums import EventMode, EventStatus
 
 
@@ -37,7 +38,12 @@ class EventCreateRequest(BaseModel):
     )
     mode: EventMode = EventMode.NETWORKING
     timezone: str = Field(default="UTC", max_length=64)
-    max_participants: int | None = Field(None, ge=1, le=100000)
+    max_participants: int | None = Field(
+        default=DEFAULT_MAX_PARTICIPANTS,
+        ge=1,
+        le=MAX_PARTICIPANTS_LIMIT,
+        description="Join cap. Send null for no limit.",
+    )
     settings: EventSettingsInput = Field(default_factory=EventSettingsInput)
 
     @model_validator(mode="after")
@@ -66,7 +72,7 @@ class EventUpdateRequest(BaseModel):
     status: EventStatus | None = None
     duration_minutes: int | None = Field(None, ge=15, le=10080)
     task_count: int | None = Field(None, ge=1, le=30)
-    max_participants: int | None = Field(None, ge=1, le=100000)
+    max_participants: int | None = Field(None, ge=1, le=MAX_PARTICIPANTS_LIMIT)
     settings: EventSettingsInput | None = None
 
 

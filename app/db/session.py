@@ -8,9 +8,11 @@ settings = get_settings()
 # pool_pre_ping breaks aiomysql (ping() requires reconnect=); use pool_recycle instead
 engine = create_async_engine(
     settings.database_url,
-    echo=settings.app_debug,
+    echo=settings.database_echo,
     pool_pre_ping=False,
     pool_recycle=3600,
+    pool_size=20,
+    max_overflow=40,
 )
 async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
 

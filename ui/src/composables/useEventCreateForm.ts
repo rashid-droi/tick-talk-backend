@@ -4,12 +4,14 @@ import type { EventMode } from '@/types'
 
 /** Default event length when creating (not shown in admin UI). */
 const DEFAULT_DURATION_MINUTES = 60
+const DEFAULT_MAX_PARTICIPANTS = 1000
 
 export function useEventCreateForm() {
   const form = reactive({
     name: '',
     duration_minutes: DEFAULT_DURATION_MINUTES,
     task_count: 30,
+    max_participants: DEFAULT_MAX_PARTICIPANTS as number | null,
     mode: 'networking' as EventMode,
     settings: {
       leaderboard_enabled: false,
@@ -84,6 +86,10 @@ export function useEventCreateForm() {
       duration_minutes: form.duration_minutes,
       task_count: form.task_count,
       mode: form.mode,
+      max_participants:
+        form.max_participants != null && form.max_participants > 0
+          ? form.max_participants
+          : null,
       settings: { ...form.settings },
     }
   }

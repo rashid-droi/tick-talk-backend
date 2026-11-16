@@ -74,6 +74,20 @@ async function submit() {
             </button>
           </div>
         </div>
+        <div>
+          <label for="max_participants" class="admin-label">Max players</label>
+          <input
+            id="max_participants"
+            v-model.number="form.max_participants"
+            type="number"
+            min="1"
+            max="100000"
+            class="admin-input w-40"
+          />
+          <p class="mt-1 text-xs text-slate-500">
+            How many people can join (default 1000). Clear the field for no limit.
+          </p>
+        </div>
         </div>
       </section>
 

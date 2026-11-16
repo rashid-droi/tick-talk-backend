@@ -22,7 +22,7 @@ function medal(rank: number) {
 onMounted(async () => {
   await admin.fetchEvent(eventId.value)
   board.value = await unwrap<LeaderboardEntry[]>(
-    await api.get(`/admin/events/${eventId.value}/leaderboard`, { params: { limit: 50 } })
+    await api.get(`/admin/events/${eventId.value}/leaderboard`, { params: { limit: 200 } })
   )
   try {
     awards.value = await unwrap<AwardEntry[]>(await api.get(`/admin/events/${eventId.value}/awards`))

@@ -31,6 +31,18 @@ def test_networking_mode_disables_leaderboard():
     )
     assert req.settings.leaderboard_enabled is False
     assert req.settings.enable_awards is False
+    assert req.max_participants == 1000
+
+
+def test_create_allows_unlimited_participants():
+    req = EventCreateRequest(
+        name="Open Event",
+        duration_minutes=60,
+        task_count=3,
+        mode=EventMode.NETWORKING,
+        max_participants=None,
+    )
+    assert req.max_participants is None
 
 
 def test_competition_ranking_requires_leaderboard():

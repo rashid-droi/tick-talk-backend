@@ -129,8 +129,14 @@ async def upload_selfie(
     backend_name = "r2" if isinstance(storage, R2StorageBackend) else "local"
 
     try:
-        image_ref = storage.put_object(image_key, processed.image_bytes, processed.content_type)
-        thumb_ref = storage.put_object(thumb_key, processed.thumbnail_bytes, processed.content_type)
+        image_ref, thumb_ref = await asyncio.gather(
+            asyncio.to_thread(
+                storage.put_object, image_key, processed.image_bytes, processed.content_type
+            ),
+            asyncio.to_thread(
+                storage.put_object, thumb_key, processed.thumbnail_bytes, processed.content_type
+            ),
+        )
     except StorageError as e:
         raise SelfieStorageError(e.code, e.message, e.status_code) from e
 

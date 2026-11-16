@@ -6,6 +6,11 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_admin_event, get_current_admin
+from app.core.capacity import (
+    ADMIN_GALLERY_LIMIT,
+    ADMIN_LEADERBOARD_DEFAULT_LIMIT,
+    ADMIN_LEADERBOARD_MAX_LIMIT,
+)
 from app.core.exceptions import AppError
 from app.db.session import get_db
 from app.models.activity_log import ActivityLog
@@ -260,7 +265,7 @@ async def end_event(
 
 @router.get("/events/{event_id}/leaderboard")
 async def admin_leaderboard(
-    limit: int = Query(50, ge=1, le=200),
+    limit: int = Query(ADMIN_LEADERBOARD_DEFAULT_LIMIT, ge=1, le=ADMIN_LEADERBOARD_MAX_LIMIT),
     event: Event = Depends(get_admin_event),
     db: AsyncSession = Depends(get_db),
 ):
@@ -294,7 +299,7 @@ async def admin_awards(
 @router.get("/events/{event_id}/participants")
 async def list_participants(
     page: int = Query(1, ge=1),
-    per_page: int = Query(20, ge=1, le=500),
+    per_page: int = Query(100, ge=1, le=1000),
     event: Event = Depends(get_admin_event),
     db: AsyncSession = Depends(get_db),
 ):
@@ -439,7 +444,7 @@ async def gallery(
     q = select(Selfie).where(Selfie.event_id == event.id)
     if status_filter:
         q = q.where(Selfie.status == status_filter)
-    result = await db.execute(q.order_by(Selfie.uploaded_at.desc()).limit(100))
+    result = await db.execute(q.order_by(Selfie.uploaded_at.desc()).limit(ADMIN_GALLERY_LIMIT))
     from app.services.selfie_urls import resolve_selfie_urls
 
     items = []

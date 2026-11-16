@@ -1,3 +1,5 @@
+import asyncio
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -221,7 +223,9 @@ async def task_flow_complete(
     if selfie_id is None:
         try:
             await assert_flow_ready_for_selfie(pt, task)
-            card = render_name_sign_card(partner_name or "", partner_sign_raw)
+            card = await asyncio.to_thread(
+                render_name_sign_card, partner_name or "", partner_sign_raw
+            )
             upload = await upload_selfie(
                 db,
                 participant,

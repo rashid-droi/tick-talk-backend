@@ -150,8 +150,9 @@ function submit() {
                     v-model.number="form.max_participants"
                     type="number"
                     min="1"
+                    max="100000"
                     class="admin-input"
-                    placeholder="No limit"
+                    placeholder="No limit (default 1000)"
                   />
                 </div>
               </div>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import axios from 'axios'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api, unwrap } from '@/api/client'
+import { getErrorMessage } from '@/utils/errors'
 import WallLeaderboard from '@/components/wall/WallLeaderboard.vue'
 import WallSelfieFeed from '@/components/wall/WallSelfieFeed.vue'
 import WallTaskFilter from '@/components/wall/WallTaskFilter.vue'
@@ -66,7 +68,7 @@ function prependSelfie(payload: WsSelfieUploaded) {
     uploaded_at: new Date().toISOString(),
     status: 'pending',
   }
-  selfies.value = [item, ...selfies.value].slice(0, 48)
+  selfies.value = [item, ...selfies.value].slice(0, 120)
   if (payload.task_id && wallTasks.value.length) {
     const t = wallTasks.value.find((x) => x.id === payload.task_id)
     if (t) t.selfie_count += 1
@@ -94,7 +96,7 @@ async function refreshTimer() {
 
 async function loadSelfies() {
   if (!eventCode.value) return
-  const params: { limit: number; task_id?: number } = { limit: 48 }
+  const params: { limit: number; task_id?: number } = { limit: 120 }
   if (selectedTaskId.value !== null) params.task_id = selectedTaskId.value
   selfies.value = await unwrap<WallSelfie[]>(
     await api.get(`/wall/${eventCode.value}/selfies`, { params })
@@ -106,35 +108,50 @@ async function onTaskFilterSelect(taskId: number | null) {
   await loadSelfies()
 }
 
+async function fetchWall(code: string) {
+  return Promise.all([
+    api.get(`/wall/${code}`).then((r) => unwrap<EventPublic>(r)),
+    api.get(`/wall/${code}/timer`).then((r) => unwrap<WallTimerType>(r)),
+    api.get(`/wall/${code}/stats`).then((r) => unwrap<WallStats>(r)),
+    api.get(`/wall/${code}/tasks`).then((r) => unwrap<WallTask[]>(r)),
+    api
+      .get(`/wall/${code}/selfies`, { params: { limit: 120 } })
+      .then((r) => unwrap<WallSelfie[]>(r)),
+    api
+      .get(`/wall/${code}/leaderboard`)
+      .then((r) => unwrap<LeaderboardEntry[]>(r))
+      .catch(() => [] as LeaderboardEntry[]),
+  ])
+}
+
 async function load() {
   loading.value = true
   error.value = ''
   const code = eventCode.value
   try {
-    const [ev, t, st, taskList, selfieList] = await Promise.all([
-      unwrap<EventPublic>(await api.get(`/wall/${code}`)),
-      unwrap<WallTimerType>(await api.get(`/wall/${code}/timer`)),
-      unwrap<WallStats>(await api.get(`/wall/${code}/stats`)),
-      unwrap<WallTask[]>(await api.get(`/wall/${code}/tasks`)),
-      unwrap<WallSelfie[]>(await api.get(`/wall/${code}/selfies`, { params: { limit: 48 } })),
-    ])
+    let result: Awaited<ReturnType<typeof fetchWall>>
+    try {
+      result = await fetchWall(code)
+    } catch (e) {
+      if (!isTimeout(e)) throw e
+      result = await fetchWall(code)
+    }
+    const [ev, t, st, taskList, selfieList, board] = result
     event.value = ev
     timer.value = t
     stats.value = st
     wallTasks.value = taskList
     selfies.value = selfieList
-    try {
-      leaderboard.value = await unwrap<LeaderboardEntry[]>(
-        await api.get(`/wall/${code}/leaderboard`)
-      )
-    } catch {
-      leaderboard.value = []
-    }
+    leaderboard.value = board
   } catch (e) {
-    error.value = e instanceof Error ? e.message : 'Unable to load live wall'
+    error.value = getErrorMessage(e)
   } finally {
     loading.value = false
   }
+}
+
+function isTimeout(e: unknown): boolean {
+  return axios.isAxiosError(e) && !e.response && e.code === 'ECONNABORTED'
 }
 
 const { connect, disconnect, connected } = useEventLive(eventId, 'wall', {
@@ -240,6 +257,9 @@ onUnmounted(() => {
       >
         <p class="text-4xl">🚫</p>
         <p class="game-muted max-w-md">{{ error }}</p>
+        <button type="button" class="game-wall-btn px-4 py-2 text-sm" @click="load">
+          Retry
+        </button>
       </div>
 
       <template v-else-if="event && stats && timer">

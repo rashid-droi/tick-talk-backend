@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     app_public_url: str = "http://localhost:5173"
 
     database_url: str = "mysql+aiomysql://ticktalk:ticktalk@localhost:3306/ticktalk"
+    database_echo: bool = False
     redis_url: str = "redis://localhost:6379/0"
 
     @field_validator("database_url", mode="before")

@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.capacity import WALL_SELFIE_DEFAULT_LIMIT
 from app.models.enums import EventMode, ParticipantTaskStatus, SelfieStatus
 from app.models.event import Event
 from app.models.match import Match
@@ -94,7 +96,7 @@ async def get_wall_selfies(
     db: AsyncSession,
     event_id: int,
     *,
-    limit: int = 24,
+    limit: int = WALL_SELFIE_DEFAULT_LIMIT,
     task_id: int | None = None,
 ) -> list[dict]:
     q = (

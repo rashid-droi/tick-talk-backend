@@ -7,6 +7,7 @@ from app.models.activity_log import ActivityLog
 from app.schemas.common import ok
 from app.schemas.participant import LeaderboardEntry
 from app.schemas.wall import WallSelfieOut, WallStatsOut, WallTaskOut, WallTimerOut
+from app.core.capacity import WALL_SELFIE_DEFAULT_LIMIT, WALL_SELFIE_MAX_LIMIT
 from app.services.events import get_event_by_code
 from app.services.task_gallery import get_wall_task_list
 from app.services.wall import (
@@ -63,7 +64,7 @@ async def wall_tasks(code: str, db: AsyncSession = Depends(get_db)):
 @router.get("/{code}/selfies")
 async def wall_selfies(
     code: str,
-    limit: int = Query(24, ge=1, le=60),
+    limit: int = Query(WALL_SELFIE_DEFAULT_LIMIT, ge=1, le=WALL_SELFIE_MAX_LIMIT),
     task_id: int | None = Query(None),
     db: AsyncSession = Depends(get_db),
 ):

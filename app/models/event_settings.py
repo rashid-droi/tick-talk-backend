@@ -30,7 +30,7 @@ class EventSettings(Base):
     enable_awards: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     show_live_ranking: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     show_ranking_only_at_end: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    leaderboard_size: Mapped[int] = mapped_column(Integer, default=20, nullable=False)
+    leaderboard_size: Mapped[int] = mapped_column(Integer, default=100, nullable=False)
     show_scores_on_wall: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Features
@@ -48,7 +48,7 @@ class EventSettings(Base):
     allow_self_scan: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     allow_duplicate_matches: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     selfie_requires_approval: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    max_selfies_per_participant: Mapped[int] = mapped_column(Integer, default=5, nullable=False)
+    max_selfies_per_participant: Mapped[int] = mapped_column(Integer, default=50, nullable=False)
     min_matches_for_completion: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
     extra_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)

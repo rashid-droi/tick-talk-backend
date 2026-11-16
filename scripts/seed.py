@@ -38,6 +38,7 @@ async def main() -> None:
                 status=EventStatus.LIVE,
                 starts_at=now,
                 ends_at=now + timedelta(hours=2),
+                max_participants=1000,
             )
             db.add(event)
             await db.flush()
@@ -76,6 +77,7 @@ async def main() -> None:
                 status=EventStatus.SCHEDULED,
                 starts_at=now,
                 ends_at=now + timedelta(hours=3),
+                max_participants=1000,
             )
             db.add(comp)
             await db.flush()
@@ -84,7 +86,7 @@ async def main() -> None:
                     event_id=comp.id,
                     duration_minutes=180,
                     leaderboard_enabled=True,
-                    leaderboard_size=20,
+                    leaderboard_size=100,
                     scan_match_points=10,
                 )
             )
